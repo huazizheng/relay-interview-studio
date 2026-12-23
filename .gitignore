@@ -6,3 +6,9 @@ node_modules/
 *.log
 .idea/
 .vscode/
+
+# Local exercises and legacy runner
+/coding/
+/bank.local.json
+/Judge.java
+/app.js

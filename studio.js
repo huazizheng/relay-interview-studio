@@ -1,18 +1,5 @@
 const $=s=>document.querySelector(s)
-const questions=[
- ['Favorite service','For each user, return their most frequently requested service. Break ties by choosing the service that appears first for that user in the original input, regardless of timestamp. Map order does not matter.',
- 'Map<String, String> favorite(String[][] rows)','favorite(rows)',
- [['amy','pay',80],['bob','search',5],['amy','view',10],['amy','view',11],['amy','pay',90]],
- '{amy=pay, bob=search}','Amy used both services twice. Her first request in the input was for pay.'],
- ['Traffic bursts','Return each user who made at least k requests across any services in some time interval [t, t + width). Include the start and exclude the end. Return distinct user IDs in ascending lexicographic order. Both k and width range from 1 to 100,000.',
- 'List<String> bursts(String[][] rows, int k, int width)','bursts(rows, 3, 10)',
- [['amy','pay',19],['bob','pay',10],['amy','view',10],['bob','pay',11],['amy','view',10],['bob','pay',20]],
- '[amy]','With k = 3 and width = 10, minutes 10, 10, 19 qualify. Minutes 10, 11, 20 do not.'],
- ['Activity streaks','For each user, return the length of their longest run of consecutive active minutes across all services. Multiple requests in a minute count as one active minute. Map order does not matter.',
- 'Map<String, Integer> streak(String[][] rows)','streak(rows)',
- [['amy','pay',12],['amy','view',10],['bob','pay',10],['amy','view',11],['amy','pay',11],['bob','pay',12]],
- '{amy=3, bob=1}','Amy was active in minutes 10, 11 and 12. Bob missed minute 11.']
-]
+const {questions}=bank
 function template([,,sig,call,rows,expected]){
 return `import java.util.*;
 
@@ -31,10 +18,10 @@ public class Solution {
 }`
 }
 const fresh=()=>({start:0,q:0,code:questions.map(template),passed:[],logs:[]})
-let state=JSON.parse(localStorage.relay1||'null')||fresh(), busy=false
+let state=JSON.parse(localStorage[bank.key]||'null')||fresh(), busy=false
 const editor=CodeMirror($('#editor'),{mode:'text/x-java',lineNumbers:true,indentUnit:4,autoCloseBrackets:true,matchBrackets:true,lineWrapping:true,extraKeys:{Tab:cm=>cm.somethingSelected()?cm.indentSelection('add'):cm.replaceSelection('    '),'Cmd-Enter':()=>$('#run').click(),'Ctrl-Enter':()=>$('#run').click()}})
 function save(){
- try{localStorage.relay1=JSON.stringify(state);$('#save').textContent='✓ Saved'}
+ try{localStorage[bank.key]=JSON.stringify(state);$('#save').textContent='✓ Saved'}
  catch{$('#save').textContent='Storage full · copy code'}
 }
 editor.on('change',(_,event)=>{
@@ -76,17 +63,17 @@ function nav(){
 function show(i){
  state.q=i
  const [title,desc,sig,call,rows,expected,why]=questions[i]
- $('#problem').innerHTML=`<small>ROUND 01 &nbsp; / &nbsp; SERVICE ACTIVITY</small>
+ $('#problem').innerHTML=`<small>${bank.label}</small>
  <h1>${title}</h1>${desc}
- <h3>Input</h3>Each row is <code>[userId, service, minute]</code>. IDs and services are nonempty, case-sensitive strings. Minutes are decimal strings. Rows can arrive in any order. Identical rows represent separate requests.
+ <h3>Input</h3>${bank.input}
  <h3>Example</h3><pre>rows = [
 ${rows.map(row=>'  '+JSON.stringify(row.map(String))).join(',\n')}
 ]
 
 ${call}
 → ${expected}</pre><p>${why}</p>
- <h3>Constraints</h3>0 ≤ rows.length ≤ 100,000<br>0 ≤ minute ≤ 1,000,000,000<br>All inputs are valid.
- <h3>Interview notes</h3>Explain your approach, implement <code>${call.split('(')[0]}</code> and test it in main. Discuss time and space complexity. Run executes main. Submit checks the method against 400 cases. Pass to unlock the next question.`
+ <h3>Constraints</h3>${bank.constraints}
+ <h3>Interview notes</h3>Implement <code>${call.split('(')[0]}</code> and test it in main. Run executes main. Submit checks the method against 400 cases. Pass to unlock the next question.`
  $('#problem').scrollTop=0
  editor.setValue(state.code[i]);editor.clearHistory()
  output(state.ended?'Time is up. Open History or start a new attempt.':state.passed[i]?'Passed. You can review your code.':state.start?'Run your code to see output here.':'Start mock to begin 40:00. Run or Submit also starts the timer.')
@@ -110,8 +97,8 @@ async function run(submit){
   if(ok&&submit)state.passed[state.q]=true
   const status=submit?(ok?'Accepted':'Not passed'):(ok?'Run complete':'Run failed')
   record(status,msg)
-  output(status+'  ·  '+clock(2400-remaining())+' elapsed\n'+msg+(submit&&ok&&state.passed.filter(Boolean).length===3?'\nAll three questions passed.':''),ok?'#96e6c3':'#ffaba9')
-  $('#next').hidden=!(submit&&ok&&state.q<2)
+  output(status+'  ·  '+clock(2400-remaining())+' elapsed\n'+msg+(submit&&ok&&state.passed.filter(Boolean).length===questions.length?'\nAll questions passed.':''),ok?'#96e6c3':'#ffaba9')
+  $('#next').hidden=!(submit&&ok&&state.q<questions.length-1)
  }catch(e){output(e.message,'#ffaba9')}
  finally{busy=false;tick();nav()}
 }
@@ -119,8 +106,8 @@ $('#run').onclick=()=>run(false)
 $('#submit').onclick=()=>run(true)
 $('#next').onclick=()=>show(state.q+1)
 $('#reset').onclick=()=>{
- if(!confirm('Archive your drafts and reset all three questions?'))return
- for(let i=0;i<3;i++)if(state.code[i]!==template(questions[i])){state.q=i;record('Draft','Archived')}
+ if(!confirm('Archive your drafts and reset all questions?'))return
+ for(let i=0;i<questions.length;i++)if(state.code[i]!==template(questions[i])){state.q=i;record('Draft','Archived')}
  state={...fresh(),logs:state.logs};show(0)
 }
 $('#historyBtn').onclick=()=>{

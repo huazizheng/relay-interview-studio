@@ -1,0 +1,27 @@
+{
+  "key": "relayDemo",
+  "label": "RUNNER DEMO",
+  "input": "A two-dimensional string array.",
+  "constraints": "The array is non-null.",
+  "questions": [
+    [
+      "Runner check",
+      "Return the number of rows to verify your Java setup.",
+      "int count(String[][] rows)",
+      "count(rows)",
+      [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "2",
+      "There are two rows in the sample."
+    ]
+  ],
+  "calls": [
+    "Solution.count(rows)"
+  ]
+}
