@@ -1,0 +1,1 @@
+{"name":"interview-studio","private":true,"scripts":{"dev":"node server.cjs"},"dependencies":{"codemirror":"^5.65.16"}}
